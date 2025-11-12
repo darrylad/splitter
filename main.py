@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 from csv_splitter import CSVSplitter
 from file_handler import FileHandler
-from utils import get_user_choice, display_csv_info
+from utils import get_user_choice, display_csv_info, get_normalization_choices
 from logger import Logger, logged_input
 
 def main():
@@ -62,8 +62,18 @@ def main():
         splitter = CSVSplitter(split_by, split_value)
         
         for csv_path, info in csv_files.items():
-            print(f"\nProcessing: {csv_path}")
-            file_handler.split_and_save(csv_path, info, splitter, output_dir)
+            print(f"\n{'='*60}")
+            print(f"Processing: {csv_path.name}")
+            print(f"{'='*60}")
+            
+            # Get normalization choices for this specific CSV file
+            columns = info['columns']
+            normalize_cols = get_normalization_choices(columns)
+            
+            if normalize_cols:
+                print(f"[CONFIG] Will normalize columns in each split file: {', '.join(normalize_cols)}\n")
+            
+            file_handler.split_and_save(csv_path, info, splitter, output_dir, normalize_cols)
         
         print(f"\n✓ All files processed successfully!")
         print(f"Output location: {output_dir.absolute()}")
